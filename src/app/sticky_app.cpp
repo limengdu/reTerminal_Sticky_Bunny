@@ -9,6 +9,7 @@
 #include "book_of_answers_app.h"
 #include "canvas.h"
 #include "desktop_pet_app.h"
+#include "habit_garden_app.h"
 #include "mood_tracker_app.h"
 #include "esp_timer.h"
 #include "esp_attr.h"
@@ -63,6 +64,7 @@ bool s_status_started = false;
 bool s_pomodoro_started = false;
 bool s_book_started = false;
 bool s_mood_started = false;
+bool s_garden_started = false;
 uint8_t s_launcher_page = 0U;
 bool s_background_timer_wake = false;
 int64_t s_background_sleep_deadline_us = 0;
@@ -101,6 +103,9 @@ bool app_started(StickyAppId app)
     case StickyAppId::BookOfAnswers:
         return s_book_started;
 
+    case StickyAppId::HabitGarden:
+        return s_garden_started;
+
     case StickyAppId::MoodTracker:
         return s_mood_started;
     }
@@ -128,6 +133,10 @@ void mark_app_started(StickyAppId app)
         s_book_started = true;
         break;
 
+    case StickyAppId::HabitGarden:
+        s_garden_started = true;
+        break;
+
     case StickyAppId::MoodTracker:
         s_mood_started = true;
         break;
@@ -149,6 +158,9 @@ esp_err_t pause_app(StickyAppId app)
 
     case StickyAppId::BookOfAnswers:
         return book_of_answers_app_pause();
+
+    case StickyAppId::HabitGarden:
+        return habit_garden_app_pause();
 
     case StickyAppId::MoodTracker:
         return mood_tracker_app_pause();
@@ -173,6 +185,9 @@ esp_err_t start_app(StickyAppId app)
     case StickyAppId::BookOfAnswers:
         return book_of_answers_app_start(*s_canvas);
 
+    case StickyAppId::HabitGarden:
+        return habit_garden_app_start(*s_canvas);
+
     case StickyAppId::MoodTracker:
         return mood_tracker_app_start(*s_canvas);
     }
@@ -195,6 +210,9 @@ esp_err_t resume_app(StickyAppId app)
 
     case StickyAppId::BookOfAnswers:
         return book_of_answers_app_resume();
+
+    case StickyAppId::HabitGarden:
+        return habit_garden_app_resume();
 
     case StickyAppId::MoodTracker:
         return mood_tracker_app_resume();
@@ -276,7 +294,7 @@ uint32_t power_sleep_timeout_ms()
         return mood_tracker_app_power_sleep_timeout_ms();
     }
 
-    return 0U;
+    return s_current_app == StickyAppId::HabitGarden ? 5U * 60U * 1000U : 0U;
 }
 
 esp_err_t prepare_app_power_sleep(
@@ -314,6 +332,9 @@ esp_err_t prepare_app_power_sleep(
         return mood_tracker_app_prepare_power_sleep();
     }
 
+    if (s_current_app == StickyAppId::HabitGarden) {
+        return habit_garden_app_pause();
+    }
     return ESP_ERR_INVALID_ARG;
 }
 
@@ -559,7 +580,7 @@ bool open_launcher(StickyAppRouterState &router,
     // the currently active application.
     
     s_launcher_page =
-        s_current_app == StickyAppId::MoodTracker
+        (s_current_app == StickyAppId::MoodTracker || s_current_app == StickyAppId::HabitGarden)
             ? 1U
             : 0U;
     
@@ -1202,6 +1223,8 @@ esp_err_t sticky_app_start(Canvas &canvas)
         pomodoro_app_set_display_rotation(initial_rotation);
     } else if (initial_app == StickyAppId::StatusBoard) {
         status_board_app_set_display_rotation(initial_rotation);
+    } else if (initial_app == StickyAppId::HabitGarden) {
+        canvas.set_rotation(initial_rotation);
     }
     if (initial_app == StickyAppId::BookOfAnswers) {
         result = set_imu_running(true);

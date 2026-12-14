@@ -17,6 +17,9 @@ const char *sticky_app_id_name(StickyAppId app)
     case StickyAppId::BookOfAnswers:
         return "book_of_answers";
 
+    case StickyAppId::HabitGarden:
+        return "habit_garden";
+
     case StickyAppId::MoodTracker:
         return "mood_tracker";
     }

@@ -319,24 +319,17 @@ launcher_cards(
 }
 
 // ======================================================
-// MOOD TRACKER CARD
-//
-// Reuses the first card position on page two.
+// SECONDARY LAUNCHER CARDS
 // ======================================================
 
-LauncherCard mood_tracker_card(
-    int width,
-    int height)
+std::array<LauncherCard, 2> secondary_launcher_cards(int width, int height)
 {
-    LauncherCard card =
-        launcher_cards(
-            width,
-            height)[0];
-
-    card.app =
-        StickyAppId::MoodTracker;
-
-    return card;
+    const auto positions = launcher_cards(width, height);
+    LauncherCard mood = positions[0];
+    mood.app = StickyAppId::MoodTracker;
+    LauncherCard garden = positions[1];
+    garden.app = StickyAppId::HabitGarden;
+    return {mood, garden};
 }
 
 // ======================================================
@@ -367,6 +360,9 @@ LauncherLabel app_label(
     case StickyAppId::MoodTracker:
 
         return {"Mood", "Tracker"};
+
+    case StickyAppId::HabitGarden:
+        return {"Habit", "Garden"};
     }
 
     return {"App", nullptr};
@@ -396,6 +392,9 @@ AppLauncherAssetId launcher_asset_id(
 
     case StickyAppId::MoodTracker:
         return AppLauncherAssetId::MoodTracker;
+
+    case StickyAppId::HabitGarden:
+        return AppLauncherAssetId::HabitGarden;
     }
 
     return AppLauncherAssetId::Pet;
@@ -1008,15 +1007,9 @@ void app_page_render_launcher(
 
     else if (page == 1U) {
 
-        const LauncherCard card =
-            mood_tracker_card(
-                canvas.width(),
-                canvas.height());
-
-        draw_card(
-            canvas,
-            card,
-            current_app);
+        for (const LauncherCard &card : secondary_launcher_cards(canvas.width(), canvas.height())) {
+            draw_card(canvas, card, current_app);
+        }
     }
 
     draw_pagination(
@@ -1081,20 +1074,11 @@ bool app_page_launcher_app_at(
 
     } else if (page == 1U) {
 
-        const LauncherCard card =
-            mood_tracker_card(
-                width,
-                height);
-
-        if (contains(
-                card,
-                x,
-                y)) {
-
-            selected_app =
-                StickyAppId::MoodTracker;
-
-            return true;
+        for (const LauncherCard &card : secondary_launcher_cards(width, height)) {
+            if (contains(card, x, y)) {
+                selected_app = card.app;
+                return true;
+            }
         }
     }
 

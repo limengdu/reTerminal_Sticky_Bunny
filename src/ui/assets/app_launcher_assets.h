@@ -11,6 +11,7 @@ enum class AppLauncherAssetId : uint8_t {
     Status,
     Answers,
     MoodTracker,
+    HabitGarden,
 };
 
 struct AppLauncherStickerAsset {

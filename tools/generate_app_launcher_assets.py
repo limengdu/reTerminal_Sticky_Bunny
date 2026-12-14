@@ -27,6 +27,7 @@ ASSETS = (
     AssetSpec("status.png", "Status", "kStatus"),
     AssetSpec("answers.png", "Answers", "kAnswers"),
     AssetSpec("mood_tracker.png", "MoodTracker", "kMoodTracker"),
+    AssetSpec("habit_garden.png", "HabitGarden", "kHabitGarden"),
 )
 
 WIDTH = 176

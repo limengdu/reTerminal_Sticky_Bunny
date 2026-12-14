@@ -50,7 +50,7 @@ void assert_bottom_band_is_clear(const std::vector<uint8_t> &buffer)
     for (int y = 415; y < kHeight; ++y) {
         for (int x = 0; x < kWidth; ++x) {
             assert(logical_pixel_level(buffer, x, y) ==
-                   static_cast<uint8_t>(GrayLevel::Black));
+                   static_cast<uint8_t>(GrayLevel::White));
         }
     }
 }

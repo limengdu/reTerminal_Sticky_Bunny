@@ -100,6 +100,8 @@ Mood Tracker currently occupies the second launcher page. The proposed **Persona
 
 **Mood Tracker** · Use the second launcher page to log a daily mood, record how you feel across dimensions such as energy and sleep quality, tag activities, and browse your saved history and insights.
 
+**Habit Garden** · Choose what to grow and how many completed days it needs to bloom. Daily check-ins grow your garden and fill a monthly bouquet. [Habit Garden guide](docs/habit-garden.md)
+
 ## The virtual pet
 
 The pet is the home screen and the emotional center of the firmware. Its state is advanced by real RTC time and stored in two checksummed NVS slots so a damaged save can fall back to the previous valid record.

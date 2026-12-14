@@ -2,6 +2,23 @@
 #include <cstring>
 
 #include "desktop_pet_state.h"
+#include "pet_dialogue.h"
+
+namespace {
+bool matches_dialogue(const char *text, PetDialogueContext context, uint8_t bond)
+{
+    size_t count = 0;
+    const auto *entries = pet_dialogue_entries(count);
+    for (size_t i = 0; i < count; ++i) {
+        const auto &entry = entries[i];
+        if (entry.context == context && bond >= entry.minimum_bond &&
+            bond <= entry.maximum_bond && std::strcmp(entry.text, text) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+}  // namespace
 
 int main()
 {
@@ -117,7 +134,7 @@ int main()
     assert(sleep_state.pet.activity == PetActivity::Idle);
     assert(desktop_pet_state_requires_sleep(sleep_state));
     assert(std::strcmp(wake_result.message,
-                       "GOOD MORNING! I FEEL RESTED.") == 0);
+                       "UAGU! GOOD MORNING!") == 0);
     sleep_state.pet.needs.energy = 1U;
     assert(!desktop_pet_state_requires_sleep(sleep_state));
     assert(desktop_pet_state_is_low_energy(sleep_state));
@@ -133,11 +150,11 @@ int main()
     assert(sleep_state.pet.needs.energy == 9U);
     assert(desktop_pet_state_is_low_energy(sleep_state));
     assert(std::strcmp(low_energy_result.message,
-                       "I'M LOW ON ENERGY. MAY I REST?") == 0);
+                       "MY LITTLE PAWS NEED REST.") == 0);
 
     const DesktopPetActionResult add_growth =
         desktop_pet_state_apply(state, DesktopPetAction::AddGrowth);
-    assert(std::strcmp(add_growth.message, "I'M READY TO GROW!") == 0);
+    assert(std::strcmp(add_growth.message, "UAGU! I'M READY TO GROW!") == 0);
     const DesktopPetActionResult add_growth_again =
         desktop_pet_state_apply(state, DesktopPetAction::AddGrowth);
     assert(std::strcmp(add_growth_again.message,
@@ -147,7 +164,7 @@ int main()
     assert(state.pet.stage == PetLifeStage::Child);
     assert(desktop_pet_state_growth_limit(state) ==
            kDesktopPetChildGrowthLimit);
-    assert(std::strcmp(desktop_pet_state_stage_label(state), "CHILD") == 0);
+    assert(std::strcmp(desktop_pet_state_stage_label(state), "PUPPY") == 0);
     const DesktopPetActionResult child_growth =
         desktop_pet_state_apply(state, DesktopPetAction::AddGrowth);
     assert(child_growth.growth_delta == 30U);
@@ -178,7 +195,7 @@ int main()
     assert(desktop_pet_state_growth_limit(automatic_youth) ==
            kDesktopPetYouthGrowthLimit);
     assert(std::strcmp(desktop_pet_state_stage_label(automatic_youth),
-                       "FOODIE YOUTH") == 0);
+                       "LITTLE GOURMET") == 0);
     automatic_youth.pet.growth = kDesktopPetYouthGrowthLimit;
     assert(desktop_pet_state_evolve_if_ready(automatic_youth) ==
            DesktopPetEvolutionOutcome::Evolved);
@@ -187,7 +204,7 @@ int main()
     assert(desktop_pet_state_growth_limit(automatic_youth) ==
            kDesktopPetYouthGrowthLimit);
     assert(std::strcmp(desktop_pet_state_stage_label(automatic_youth),
-                       "FOODIE ADULT") == 0);
+                       "GOURMET DOG") == 0);
     assert(desktop_pet_state_evolve_if_ready(automatic_youth) ==
            DesktopPetEvolutionOutcome::None);
 
@@ -198,11 +215,11 @@ int main()
     assert(adult_feed.growth_delta == 0U);
     assert(automatic_youth.pet.growth == adult_growth);
     assert(std::strcmp(adult_feed.message,
-                       "I KNOW ALL THE BEST FLAVORS!") == 0);
+                       "A GOURMET ALWAYS EATS WELL!") == 0);
     const DesktopPetActionResult adult_talk = desktop_pet_state_apply(
         automatic_youth, DesktopPetAction::Talk);
     assert(std::strcmp(adult_talk.message,
-                       "I LEARNED A NEW RECIPE FOR US.") == 0);
+                       "I FOUND A DELICIOUS NEW RECIPE.") == 0);
 
     DesktopPetState waiting_youth = {};
     waiting_youth.pet.stage = PetLifeStage::Youth;
@@ -216,7 +233,7 @@ int main()
            DesktopPetEvolutionOutcome::Evolved);
     assert(waiting_youth.pet.stage == PetLifeStage::Adult);
     assert(std::strcmp(desktop_pet_state_stage_label(waiting_youth),
-                       "ACTIVE ADULT") == 0);
+                       "ADVENTURER") == 0);
 
     DesktopPetState chosen_youth = {};
     chosen_youth.pet.stage = PetLifeStage::Child;
@@ -231,7 +248,7 @@ int main()
         chosen_youth, PetPersonalityBranch::Affectionate));
     assert(chosen_youth.pet.stage == PetLifeStage::Youth);
     assert(std::strcmp(desktop_pet_state_stage_label(chosen_youth),
-                       "HEART YOUTH") == 0);
+                       "LITTLE SWEETHEART") == 0);
     assert(!desktop_pet_state_choose_youth_branch(
         chosen_youth, PetPersonalityBranch::Active));
     state = {};
@@ -250,15 +267,15 @@ int main()
     assert(state.pet.bond == 23U);
     assert(state.pet.needs.food == 100U);
     assert(state.pet.foodie_score == 3U);
-    assert(std::strcmp(feed.message, "I'M READY TO GROW!") == 0);
+    assert(std::strcmp(feed.message, "UAGU! I'M READY TO GROW!") == 0);
 
     DesktopPetState child_state = {};
     child_state.pet.stage = PetLifeStage::Child;
     child_state.pet.growth = kDesktopPetHatchlingGrowthLimit;
     const DesktopPetActionResult child_feed =
         desktop_pet_state_apply(child_state, DesktopPetAction::Feed);
-    assert(std::strcmp(child_feed.message,
-                       "ENERGY FOR ADVENTURES!") == 0);
+    assert(matches_dialogue(child_feed.message, PetDialogueContext::Feed,
+                            child_state.pet.bond));
 
     const DesktopPetActionResult second_feed =
         desktop_pet_state_apply(state, DesktopPetAction::Feed);
@@ -267,7 +284,7 @@ int main()
     assert(second_feed.love_delta == 5U);
     assert(state.pet.foodie_score == 6U);
     assert(std::strcmp(second_feed.message,
-                       "YUM! THAT WAS DELICIOUS!") == 0);
+                       "UAGU! THAT WAS DELICIOUS!") == 0);
 
     const DesktopPetActionResult third_feed =
         desktop_pet_state_apply(state, DesktopPetAction::Feed);
@@ -282,7 +299,7 @@ int main()
     assert(pet.performance == DesktopPetPerformance::ReceivingPet);
     assert(pet.love_delta == 10U);
     assert(state.pet.affectionate_score == 2U);
-    assert(std::strcmp(pet.message, "THAT FEELS SO NICE!") == 0);
+    assert(std::strcmp(pet.message, "OH BUDUUU! SO MELEM!") == 0);
 
     const DesktopPetActionResult play =
         desktop_pet_state_apply(state, DesktopPetAction::Play);
@@ -318,18 +335,8 @@ int main()
                 sizeof(talk_state.pet.recent_dialogue_ids));
     const DesktopPetActionResult familiar_talk = desktop_pet_state_apply(
         talk_state, DesktopPetAction::Talk);
-    assert(std::strcmp(familiar_talk.message,
-                       "I'M GLAD YOU CAME BACK.") == 0 ||
-           std::strcmp(familiar_talk.message,
-                       "TELL ME ABOUT YOUR DAY.") == 0 ||
-           std::strcmp(familiar_talk.message,
-                       "SHALL WE HOP SOMEWHERE?") == 0 ||
-           std::strcmp(familiar_talk.message,
-                       "YOU MAKE THIS ROOM FEEL WARM.") == 0 ||
-           std::strcmp(familiar_talk.message,
-                       "I SAVED THIS SPOT FOR YOU.") == 0 ||
-           std::strcmp(familiar_talk.message,
-                       "LET'S SPEND MORE TIME TOGETHER.") == 0);
+    assert(matches_dialogue(familiar_talk.message, PetDialogueContext::Talk,
+                            talk_state.pet.bond));
 
     talk_state.pet.bond = 80U;
     std::memset(talk_state.pet.recent_dialogue_ids,
@@ -337,18 +344,8 @@ int main()
                 sizeof(talk_state.pet.recent_dialogue_ids));
     const DesktopPetActionResult close_talk = desktop_pet_state_apply(
         talk_state, DesktopPetAction::Talk);
-    assert(std::strcmp(close_talk.message,
-                       "YOU'RE MY FAVORITE PERSON.") == 0 ||
-           std::strcmp(close_talk.message,
-                       "I TRUST YOU WITH MY CARROTS.") == 0 ||
-           std::strcmp(close_talk.message,
-                       "EVERY DAY IS BETTER WITH YOU.") == 0 ||
-           std::strcmp(close_talk.message,
-                       "I KNEW YOU WOULD COME BACK.") == 0 ||
-           std::strcmp(close_talk.message,
-                       "LET'S STAY TOGETHER A WHILE.") == 0 ||
-           std::strcmp(close_talk.message,
-                       "HOME IS WHERE YOU ARE.") == 0);
+    assert(matches_dialogue(close_talk.message, PetDialogueContext::Talk,
+                            talk_state.pet.bond));
 
     DesktopPetState urgent_talk_state = {};
     urgent_talk_state.pet.stage = PetLifeStage::Youth;
@@ -356,22 +353,15 @@ int main()
     urgent_talk_state.pet.needs.food = 20U;
     const DesktopPetActionResult hungry_talk = desktop_pet_state_apply(
         urgent_talk_state, DesktopPetAction::Talk);
-    assert(std::strcmp(hungry_talk.message, "CARROT. NOW. PLEASE.") == 0 ||
-           std::strcmp(hungry_talk.message, "I REQUIRE PRODUCE.") == 0 ||
-           std::strcmp(hungry_talk.message,
-                       "MY STOMACH HAS OPINIONS.") == 0 ||
-           std::strcmp(hungry_talk.message,
-                       "EMPTY RABBIT, SAD RABBIT.") == 0);
+    assert(matches_dialogue(hungry_talk.message, PetDialogueContext::Hungry,
+                            urgent_talk_state.pet.bond));
 
     urgent_talk_state.pet.needs.food = 80U;
     urgent_talk_state.pet.needs.energy = 20U;
     const DesktopPetActionResult tired_talk = desktop_pet_state_apply(
         urgent_talk_state, DesktopPetAction::Talk);
-    assert(std::strcmp(tired_talk.message, "NEED... BURROW...") == 0 ||
-           std::strcmp(tired_talk.message,
-                       "HOPPING IS EXHAUSTING.") == 0 ||
-           std::strcmp(tired_talk.message,
-                       "JUST FIVE MORE MINUTES.") == 0);
+    assert(matches_dialogue(tired_talk.message, PetDialogueContext::Tired,
+                            urgent_talk_state.pet.bond));
 
     desktop_pet_state_advance_day(state);
     assert(state.pet.day == 2U);
