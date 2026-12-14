@@ -63,11 +63,11 @@ The v1.x roadmap keeps wellbeing apps and personal records on the device. The go
 
 ## Roadmap
 
-The versions below are proposed milestones. **Habit Garden is the proposed next app** because a single tap can record progress, and the garden only needs to change when there’s something new to show.
+**Habit Garden v1.1 is available on launcher page two.** The later versions below are proposed milestones.
 
-| Proposed milestone | Focus | What it adds |
+| Milestone | Focus | What it adds |
 | --- | --- | --- |
-| **v1.1** | Habit Garden | Plant a seed for each habit. Check it off over several days to grow it from seed to sprout, little plant, bloom, and full growth. A missed day pauses progress and the garden waits for you to return. |
+| **v1.1** | Habit Garden | Choose a plant and a bloom target for each habit. Check-ins grow the plant and add stems to a monthly bouquet. Missed days leave growth intact. |
 | **v1.2** | Breathe & Balance | Short guided breathing sessions, meditation timers, and grounding exercises. |
 | **v1.3** | Daily Quests | Personal tasks and daily goals with achievements and optional rewards for your pet. |
 | **v1.4** | Little Gratitudes | Short gratitude prompts and a collection of meaningful memories. |
@@ -76,7 +76,7 @@ The versions below are proposed milestones. **Habit Garden is the proposed next 
 
 Other candidates include **Hydration Companion** for water intake and optional reminders, **Dream & Rest** for bedtime routines and morning sleep check-ins, **Daily Inspiration** for reflection cards, and **Morning Paper** for a personalized daily read delivered through an optional companion service.
 
-Mood Tracker currently occupies the second launcher page. The proposed **Personal Wellbeing** page would group it with Habit Garden, Breathe & Balance, and Little Gratitudes. As the apps evolve, you could compare habit completions with mood history, earn a collectible for your pet by completing a quest, or opt in to a breathing suggestion after a difficult check-in. Your pet's wellbeing would stay independent of your mood entries and missed habits.
+Mood Tracker and Habit Garden share the second launcher page. The proposed **Personal Wellbeing** page would also include Breathe & Balance and Little Gratitudes. As the apps evolve, you could compare habit completions with mood history, earn a collectible for your pet by completing a quest, or opt in to a breathing suggestion after a difficult check-in. Your pet's wellbeing would stay independent of your mood entries and missed habits.
 
 ## Why this project is different
 
