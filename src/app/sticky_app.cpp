@@ -9,6 +9,8 @@
 #include "book_of_answers_app.h"
 #include "canvas.h"
 #include "desktop_pet_app.h"
+#include "habit_garden_app.h"
+#include "mood_tracker_app.h"
 #include "esp_timer.h"
 #include "esp_attr.h"
 #include "esp_sleep.h"
@@ -61,6 +63,9 @@ bool s_pet_started = false;
 bool s_status_started = false;
 bool s_pomodoro_started = false;
 bool s_book_started = false;
+bool s_mood_started = false;
+bool s_garden_started = false;
+uint8_t s_launcher_page = 0U;
 bool s_background_timer_wake = false;
 int64_t s_background_sleep_deadline_us = 0;
 uint32_t s_last_user_activity_ms = 0U;
@@ -81,35 +86,59 @@ struct LauncherImuPrestart {
     StickyImuOrientation last_settled = StickyImuOrientation::Unknown;
 };
 
+
 bool app_started(StickyAppId app)
 {
     switch (app) {
+
     case StickyAppId::DesktopPet:
         return s_pet_started;
+
     case StickyAppId::Pomodoro:
         return s_pomodoro_started;
+
     case StickyAppId::StatusBoard:
         return s_status_started;
+
     case StickyAppId::BookOfAnswers:
         return s_book_started;
+
+    case StickyAppId::HabitGarden:
+        return s_garden_started;
+
+    case StickyAppId::MoodTracker:
+        return s_mood_started;
     }
+
     return false;
 }
 
 void mark_app_started(StickyAppId app)
 {
     switch (app) {
+
     case StickyAppId::DesktopPet:
         s_pet_started = true;
         break;
+
     case StickyAppId::Pomodoro:
         s_pomodoro_started = true;
         break;
+
     case StickyAppId::StatusBoard:
         s_status_started = true;
         break;
+
     case StickyAppId::BookOfAnswers:
         s_book_started = true;
+        break;
+
+    case StickyAppId::HabitGarden:
+        s_garden_started = true;
+        break;
+
+    case StickyAppId::MoodTracker:
+        s_mood_started = true;
         break;
     }
 }
@@ -117,45 +146,78 @@ void mark_app_started(StickyAppId app)
 esp_err_t pause_app(StickyAppId app)
 {
     switch (app) {
+
     case StickyAppId::DesktopPet:
         return desktop_pet_app_pause();
+
     case StickyAppId::Pomodoro:
         return pomodoro_app_pause();
+
     case StickyAppId::StatusBoard:
         return status_board_app_pause();
+
     case StickyAppId::BookOfAnswers:
         return book_of_answers_app_pause();
+
+    case StickyAppId::HabitGarden:
+        return habit_garden_app_pause();
+
+    case StickyAppId::MoodTracker:
+        return mood_tracker_app_pause();
     }
+
     return ESP_ERR_INVALID_ARG;
 }
 
 esp_err_t start_app(StickyAppId app)
 {
     switch (app) {
+
     case StickyAppId::DesktopPet:
         return desktop_pet_app_start(*s_canvas);
+
     case StickyAppId::Pomodoro:
         return pomodoro_app_start(*s_canvas);
+
     case StickyAppId::StatusBoard:
         return status_board_app_start(*s_canvas);
+
     case StickyAppId::BookOfAnswers:
         return book_of_answers_app_start(*s_canvas);
+
+    case StickyAppId::HabitGarden:
+        return habit_garden_app_start(*s_canvas);
+
+    case StickyAppId::MoodTracker:
+        return mood_tracker_app_start(*s_canvas);
     }
+
     return ESP_ERR_INVALID_ARG;
 }
 
 esp_err_t resume_app(StickyAppId app)
 {
     switch (app) {
+
     case StickyAppId::DesktopPet:
         return desktop_pet_app_resume();
+
     case StickyAppId::Pomodoro:
         return pomodoro_app_resume();
+
     case StickyAppId::StatusBoard:
         return status_board_app_resume();
+
     case StickyAppId::BookOfAnswers:
         return book_of_answers_app_resume();
+
+    case StickyAppId::HabitGarden:
+        return habit_garden_app_resume();
+
+    case StickyAppId::MoodTracker:
+        return mood_tracker_app_resume();
     }
+
     return ESP_ERR_INVALID_ARG;
 }
 
@@ -182,51 +244,96 @@ esp_err_t set_imu_running(bool running)
 bool power_sleep_allowed()
 {
     if (s_current_app == StickyAppId::DesktopPet) {
+
         return desktop_pet_app_power_sleep_allowed();
     }
+
     if (s_current_app == StickyAppId::Pomodoro) {
+
         return pomodoro_app_power_sleep_allowed();
     }
+
     if (s_current_app == StickyAppId::BookOfAnswers) {
+
         return book_of_answers_app_power_sleep_allowed();
     }
+
+    if (s_current_app == StickyAppId::MoodTracker) {
+
+        return mood_tracker_app_power_sleep_timeout_ms()
+            != 0U;
+    }
+
     return true;
 }
 
 uint32_t power_sleep_timeout_ms()
 {
     if (s_current_app == StickyAppId::DesktopPet) {
+
         return kPetIdleSleepMs;
     }
+
     if (s_current_app == StickyAppId::StatusBoard) {
+
         return status_board_app_power_sleep_timeout_ms();
     }
+
     if (s_current_app == StickyAppId::Pomodoro) {
+
         return pomodoro_app_power_sleep_timeout_ms();
     }
+
     if (s_current_app == StickyAppId::BookOfAnswers) {
+
         return book_of_answers_app_power_sleep_timeout_ms();
     }
-    return 0U;
+
+    if (s_current_app == StickyAppId::MoodTracker) {
+
+        return mood_tracker_app_power_sleep_timeout_ms();
+    }
+
+    return s_current_app == StickyAppId::HabitGarden ? 5U * 60U * 1000U : 0U;
 }
 
-esp_err_t prepare_app_power_sleep(uint32_t &current_epoch,
-                                  uint32_t &next_event_epoch)
+esp_err_t prepare_app_power_sleep(
+    uint32_t &current_epoch,
+    uint32_t &next_event_epoch)
 {
     current_epoch = 0U;
+
     next_event_epoch = 0U;
+
     if (s_current_app == StickyAppId::DesktopPet) {
+
         return desktop_pet_app_prepare_power_sleep(
-            current_epoch, next_event_epoch);
+            current_epoch,
+            next_event_epoch);
     }
+
     if (s_current_app == StickyAppId::StatusBoard) {
+
         return status_board_app_prepare_power_sleep();
     }
+
     if (s_current_app == StickyAppId::Pomodoro) {
+
         return pomodoro_app_prepare_power_sleep();
     }
+
     if (s_current_app == StickyAppId::BookOfAnswers) {
+
         return book_of_answers_app_prepare_power_sleep();
+    }
+
+    if (s_current_app == StickyAppId::MoodTracker) {
+
+        return mood_tracker_app_prepare_power_sleep();
+    }
+
+    if (s_current_app == StickyAppId::HabitGarden) {
+        return habit_garden_app_pause();
     }
     return ESP_ERR_INVALID_ARG;
 }
@@ -360,7 +467,10 @@ void render_launcher(StickyImuOrientation orientation)
                 sticky_app_display_rotation_name(s_canvas->rotation()),
                 rotation_applied ? "applied" : "retained");
 
-    app_page_render_launcher(*s_canvas, s_current_app);
+    app_page_render_launcher(
+    *s_canvas,
+    s_current_app,
+    s_launcher_page);
     const esp_err_t result = sticky_display_refresh_partial();
     if (result != ESP_OK) {
         STICKY_LOGE(kTag,
@@ -463,9 +573,19 @@ bool open_launcher(StickyAppRouterState &router,
         prestart = {};
         return false;
     }
-
-    const int64_t display_started_at_us = esp_timer_get_time();
+ 
+    const int64_t display_started_at_us =esp_timer_get_time();
+    
+    // Open the launcher on the page containing
+    // the currently active application.
+    
+    s_launcher_page =
+        (s_current_app == StickyAppId::MoodTracker || s_current_app == StickyAppId::HabitGarden)
+            ? 1U
+            : 0U;
+    
     render_launcher(router.baseline_orientation);
+
     STICKY_LOGI(kTag,
                 "launcher=opened current_app=%s input=touch,rotation,shake baseline=%s imu=started pause_ms=%lld display_ms=%lld total_ms=%lld result=ok",
                 sticky_app_id_name(s_current_app),
@@ -538,6 +658,40 @@ void handle_launcher_gesture(
     };
     const StickyAppGestureAction action =
         sticky_app_gesture_classify(sample);
+    
+    // ======================================================
+    // LAUNCHER PAGE NAVIGATION
+    // ======================================================
+    
+    if (action ==
+        StickyAppGestureAction::NextLauncherPage) {
+    
+        if (s_launcher_page + 1U <
+            kLauncherPageCount) {
+    
+            ++s_launcher_page;
+    
+            render_launcher(
+                StickyImuOrientation::Unknown);
+        }
+    
+        return;
+    }
+    
+    if (action ==
+        StickyAppGestureAction::PreviousLauncherPage) {
+    
+        if (s_launcher_page > 0U) {
+    
+            --s_launcher_page;
+    
+            render_launcher(
+                StickyImuOrientation::Unknown);
+        }
+    
+        return;
+    }
+
     if (action == StickyAppGestureAction::OpenLauncher) {
         STICKY_LOGI(kTag,
                     "launcher=gesture action=open start_x=%d start_y=%d end_x=%d end_y=%d duration_ms=%u",
@@ -707,54 +861,136 @@ void open_tutorial_from_desktop_pet()
                     : "failed");
 }
 
-void handle_launcher_touch(const StickyTouchPress &press,
-                           StickyAppRouterState &router)
+
+void handle_launcher_touch(
+    const StickyTouchPress &press,
+    StickyAppRouterState &router)
 {
     int logical_x = 0;
     int logical_y = 0;
+
     s_canvas->physical_to_logical(
-        press.x, press.y, logical_x, logical_y);
-#if STICKY_ONBOARDING_TEST_MODE
-    if (app_page_launcher_tutorial_at(s_canvas->width(),
-                                      s_canvas->height(),
-                                      logical_x,
-                                      logical_y)) {
-        const esp_err_t reset_result = onboarding_app_reset_completion();
-        STICKY_LOGI(kTag,
-                    "launcher=tutorial action=reset_and_restart result=%s",
-                    esp_err_to_name(reset_result));
-        if (reset_result == ESP_OK) {
-            vTaskDelay(pdMS_TO_TICKS(80));
-            esp_restart();
+        press.x,
+        press.y,
+        logical_x,
+        logical_y);
+
+    // ==================================================
+    // LAUNCHER PAGINATION
+    // ==================================================
+
+    const LauncherPageAction page_action =
+        app_page_launcher_navigation_at(
+            s_canvas->width(),
+            s_canvas->height(),
+            logical_x,
+            logical_y,
+            s_launcher_page);
+
+    if (page_action ==
+        LauncherPageAction::NextPage) {
+
+        if (s_launcher_page + 1U <
+            kLauncherPageCount) {
+
+            ++s_launcher_page;
+
+            render_launcher(
+                StickyImuOrientation::Unknown);
         }
-        return;
-    }
-#endif
-    StickyAppId selected_app = StickyAppId::DesktopPet;
-    if (!app_page_launcher_app_at(s_canvas->width(),
-                                  s_canvas->height(),
-                                  logical_x,
-                                  logical_y,
-                                  selected_app)) {
-        STICKY_LOGD(kTag,
-                    "launcher=touch action=none physical_x=%u physical_y=%u logical_x=%d logical_y=%d",
-                    press.x,
-                    press.y,
-                    logical_x,
-                    logical_y);
+
         return;
     }
 
-    sticky_app_router_close(router);
-    STICKY_LOGI(kTag,
-                "launcher=touch action=select app=%s logical_x=%d logical_y=%d",
-                sticky_app_id_name(selected_app),
-                logical_x,
-                logical_y);
-    complete_selection(selected_app,
-                       "touch",
-                       false,
-                       StickyImuOrientation::Unknown);
+    if (page_action ==
+        LauncherPageAction::PreviousPage) {
+
+        if (s_launcher_page > 0U) {
+
+            --s_launcher_page;
+
+            render_launcher(
+                StickyImuOrientation::Unknown);
+        }
+
+        return;
+    }
+
+    // ==================================================
+    // ORIGINAL DEBUG TUTORIAL
+    // ==================================================
+
+#if STICKY_ONBOARDING_TEST_MODE
+
+    if (app_page_launcher_tutorial_at(
+            s_canvas->width(),
+            s_canvas->height(),
+            logical_x,
+            logical_y)) {
+
+        const esp_err_t reset_result =
+            onboarding_app_reset_completion();
+
+        STICKY_LOGI(
+            kTag,
+            "launcher=tutorial action=reset_and_restart result=%s",
+            esp_err_to_name(reset_result));
+
+        if (reset_result == ESP_OK) {
+
+            vTaskDelay(
+                pdMS_TO_TICKS(80));
+
+            esp_restart();
+        }
+
+        return;
+    }
+
+#endif
+
+    // ==================================================
+    // SELECT APPLICATION FROM CURRENT PAGE
+    // ==================================================
+
+    StickyAppId selected_app =
+        StickyAppId::DesktopPet;
+
+    if (!app_page_launcher_app_at(
+            s_canvas->width(),
+            s_canvas->height(),
+            logical_x,
+            logical_y,
+            selected_app,
+            s_launcher_page)) {
+
+        STICKY_LOGD(
+            kTag,
+            "launcher=touch action=none page=%u logical_x=%d logical_y=%d",
+            static_cast<unsigned>(
+                s_launcher_page),
+            logical_x,
+            logical_y);
+
+        return;
+    }
+
+    sticky_app_router_close(
+        router);
+
+    STICKY_LOGI(
+        kTag,
+        "launcher=touch action=select app=%s page=%u",
+        sticky_app_id_name(
+            selected_app),
+        static_cast<unsigned>(
+            s_launcher_page));
+
+    complete_selection(
+        selected_app,
+        "touch",
+        false,
+        StickyImuOrientation::Unknown);
 }
 
 void log_route(const StickyAppRouteResult &route, const char *source)
@@ -796,7 +1032,7 @@ void app_task(void *)
     LauncherImuPrestart imu_prestart = {};
     StickyImuOrientation last_settled = StickyImuOrientation::Unknown;
     STICKY_LOGI(kTag,
-                "launcher=ready trigger=top_button,bottom_swipe selection=touch,rotation,shake apps=4 imu=on_demand shake_select_ms=%u current_app=%s result=ok",
+                "launcher=ready trigger=top_button,bottom_swipe selection=touch,rotation,shake apps=5 imu=on_demand shake_select_ms=%u current_app=%s result=ok",
                 static_cast<unsigned>(kStickyLauncherShakeSelectMs),
                 sticky_app_id_name(s_current_app));
 
@@ -863,6 +1099,20 @@ void app_task(void *)
             open_tutorial_from_desktop_pet();
         }
 
+        if (!router.launcher_open &&
+            s_current_app == StickyAppId::MoodTracker &&
+            mood_tracker_app_take_launcher_request()) {
+        
+            s_last_user_activity_ms =
+                static_cast<uint32_t>(
+                    esp_timer_get_time() / 1000LL);
+        
+            open_launcher(
+                router,
+                last_settled,
+                imu_prestart);
+        }
+        
         if (router.launcher_open) {
             StickyTouchPress press = {};
             if (sticky_touch_take_press(press)) {
@@ -973,6 +1223,8 @@ esp_err_t sticky_app_start(Canvas &canvas)
         pomodoro_app_set_display_rotation(initial_rotation);
     } else if (initial_app == StickyAppId::StatusBoard) {
         status_board_app_set_display_rotation(initial_rotation);
+    } else if (initial_app == StickyAppId::HabitGarden) {
+        canvas.set_rotation(initial_rotation);
     }
     if (initial_app == StickyAppId::BookOfAnswers) {
         result = set_imu_running(true);

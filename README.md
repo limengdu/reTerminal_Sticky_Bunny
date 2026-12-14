@@ -1,7 +1,7 @@
-# reTerminal Sticky Bunny
+# reTerminal Sticky Dachshund
 
 <p align="center">
-  <strong>A living virtual pet and an interactive ePaper app collection for reTerminal Sticky.</strong>
+  <strong>An offline-first ePaper companion for wellbeing, focus, and personal growth.</strong>
 </p>
 
 <p align="center">
@@ -9,6 +9,7 @@
   <a href="README_JA.md">日本語</a> ·
   <a href="https://www.seeedstudio.com/sticky/">Sticky official site</a> ·
   <a href="https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html">Product page</a> ·
+  <a href="#roadmap">Roadmap</a> ·
   <a href="#quick-start">Get started</a> ·
   <a href="#complete-visual-tour">Visual tour</a> ·
   <a href="CHANGELOG.md">Changelog</a>
@@ -20,16 +21,18 @@
   <img alt="PlatformIO" src="https://img.shields.io/badge/build-PlatformIO-000000?style=flat-square">
   <img alt="Firmware 0.1.3" src="https://img.shields.io/badge/firmware-0.1.3-000000?style=flat-square">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-000000?style=flat-square">
-  <a href="https://github.com/limengdu/reTerminal_Sticky_Bunny/actions/workflows/build.yml"><img alt="Build and test" src="https://github.com/limengdu/reTerminal_Sticky_Bunny/actions/workflows/build.yml/badge.svg"></a>
+  <a href="https://github.com/ra-digitaltech/reTerminal_Sticky_Dachshund/actions/workflows/build.yml"><img alt="Build and test" src="https://github.com/ra-digitaltech/reTerminal_Sticky_Dachshund/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/desktop-pet/home.png" alt="Sticky Bunny virtual pet home" width="245">
+  <img src="docs/images/desktop-pet/home.png" alt="Sticky Dachshund virtual pet home" width="245">
   &nbsp;&nbsp;
-  <img src="docs/images/launcher/launcher-portrait.png" alt="Sticky Bunny portrait app launcher" width="245">
+  <img src="docs/images/launcher/launcher-portrait.png" alt="Sticky Dachshund portrait app launcher" width="245">
 </p>
 
-reTerminal Sticky Bunny turns the Seeed Studio **reTerminal Sticky** into a small, persistent world: raise a rabbit that remembers your care, start a Pomodoro session, show your availability, or ask the Book of Answers. Touch, buttons, swipe gestures, device rotation, continuous shaking, RTC scheduling, and low-power ePaper behavior are designed as one coherent firmware experience.
+**Sticky Dachshund** is an offline-first wellbeing and productivity companion for the Seeed Studio **reTerminal Sticky**, built around a dapple dachshund you can name and raise. Check in with your mood, settle into a focus session, or spend a moment caring for your pet. The project is a fork of [reTerminal Sticky Bunny](https://github.com/limengdu/reTerminal_Sticky_Bunny).
+
+The current firmware brings together the dachshund pet, Mood Tracker, Pomodoro, Status Board, and Book of Answers in one launcher. Mood Tracker is the first dedicated wellbeing app. It saves check-ins and activity tags on the device, where you can review your history and insights.
 
 Learn more about the device on the [Sticky official website](https://www.seeedstudio.com/sticky/) and the [reTerminal Sticky product page](https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html).
 
@@ -41,45 +44,78 @@ Firmware **0.1.3** uses one image for Sticky displays with **SSD1677 or SSD2677*
 
 Display reads and writes use bidirectional GPIO14 at 2 MHz; GPIO12 remains the shared MicroSD return line. Physical validation on both screen revisions is required.
 
-Both paths support full monochrome, partial updates and four-level grayscale. Controller-specific BUSY polarity, waveform selection, previous/current frame packing and sleep sequences are selected automatically. The display enters standby after each refresh so the analog supply is not left enabled while Bunny is idle. No menu choice or separate firmware is needed.
+Both paths support full monochrome, partial updates and four-level grayscale. Controller-specific BUSY polarity, waveform selection, previous/current frame packing and sleep sequences are selected automatically. The display enters standby after each refresh so the analog supply is not left enabled while Dachshund is idle. No menu choice or separate firmware is needed.
 
 See [the compatibility test plan](docs/screen_compatibility.md) for hardware checks and verification limits.
 
 
+## Product direction
+
+Each planned app should give you a reason to reach for the Sticky during the day, whether it’s a morning check-in, a break between tasks, or an evening reflection. Quick taps and progress you can see at a glance suit the low-power ePaper display.
+
+| Pillar | What the device can help with |
+| --- | --- |
+| **Mind** | Check in with your mood, take a guided breathing break, or reflect on something worth remembering. |
+| **Body** | Track everyday routines such as drinking water and winding down for sleep. |
+| **Personal Growth** | Build habits, make progress on goals, and collect small reminders of what you accomplished. |
+
+The v1.x roadmap keeps wellbeing apps and personal records on the device. The goal is for someone to pick up a gifted Sticky and use it without an account or access to CORA infrastructure.
+
+## Roadmap
+
+**Habit Garden v1.1 is available on launcher page two.** The later versions below are proposed milestones.
+
+| Milestone | Focus | What it adds |
+| --- | --- | --- |
+| **v1.1** | Habit Garden | Choose a plant and a bloom target for each habit. Check-ins grow the plant and add stems to a monthly bouquet. Missed days leave growth intact. |
+| **v1.2** | Breathe & Balance | Short guided breathing sessions, meditation timers, and grounding exercises. |
+| **v1.3** | Daily Quests | Personal tasks and daily goals with achievements and optional rewards for your pet. |
+| **v1.4** | Little Gratitudes | Short gratitude prompts and a collection of meaningful memories. |
+| **v1.5** | Shared achievements and rewards | Let wellbeing apps share progress and unlock collectibles for your dachshund. |
+| **v2.0** | Companion app and optional Hermes integration | Explore optional connected features while keeping the on-device routines usable offline. |
+
+Other candidates include **Hydration Companion** for water intake and optional reminders, **Dream & Rest** for bedtime routines and morning sleep check-ins, **Daily Inspiration** for reflection cards, and **Morning Paper** for a personalized daily read delivered through an optional companion service.
+
+Mood Tracker and Habit Garden share the second launcher page. The proposed **Personal Wellbeing** page would also include Breathe & Balance and Little Gratitudes. As the apps evolve, you could compare habit completions with mood history, earn a collectible for your pet by completing a quest, or opt in to a breathing suggestion after a difficult check-in. Your pet's wellbeing would stay independent of your mood entries and missed habits.
+
 ## Why this project is different
 
-- **A pet with continuity, not a static mascot.** It hatches, grows through five life stages, develops one of three personalities, remembers care, sleeps, speaks, plays, and occasionally goes outside.
-- **Four polished on-device experiences.** The desktop pet, Pomodoro timer, status board, and Book of Answers share one launcher and one visual language.
+- **A pet with continuity.** Your dapple dachshund emerges from a present, grows through five life stages, develops one of three personalities, remembers care, sleeps, speaks, plays, and occasionally goes outside.
+- **A shared launcher.** The pet, Mood Tracker, Pomodoro timer, Status Board, and Book of Answers share one visual language.
 - **The device itself is the controller.** Open the launcher by button or swipe, select by touch, rotate into portrait or landscape apps, and shake to enter the Book of Answers.
 - **Designed for ePaper.** Stable screens use full or quality refreshes; time-sensitive views use bounded partial updates; input remains responsive while a refresh is in flight.
 - **Built around real hardware behavior.** The firmware manages the shared display/SD SPI bus, GT911 touch controller with the verified Sticky `480 x 800` sensor mapping and reference reset recovery, LSM6DS3TR-C IMU, PCF8563 RTC, BQ27220 fuel gauge, buzzer, side buttons, battery operation, and deep sleep.
 
 ## Application gallery
 
-| Virtual pet | Pomodoro timer |
+| Dapple dachshund | Pomodoro timer |
 | --- | --- |
-| <img src="docs/images/desktop-pet/home.png" alt="Rabbit pet home showing growth, love, fullness and energy" width="330"> | <img src="docs/images/pomodoro/setup.png" alt="Sticky Pomodoro Timer setup screen" width="330"> |
-| Hatch, name, feed, pet, talk to and play with a rabbit whose stage, personality and dialogue change over time. | Pick 15, 25 or 60 minutes, enter a custom duration, pause or end a session, and receive a gentle repeating alarm. |
+| <img src="docs/images/desktop-pet/home.png" alt="Dapple dachshund at home with growth, love, fullness and energy indicators" width="330"> | <img src="docs/images/pomodoro/setup.png" alt="Sticky Pomodoro Timer setup screen" width="330"> |
+| Open the present, name your dachshund, and care for her as her stage, personality, and dialogue evolve. | Pick 15, 25 or 60 minutes, enter a custom duration, pause or end a session, and receive a gentle repeating alarm. |
 
 | Status board | Book of Answers |
 | --- | --- |
 | <img src="docs/images/status-board/menu.png" alt="Sticky Status Board menu" width="390"> | <img src="docs/images/book-of-answers/home.png" alt="Book of Answers home screen" width="245"> |
 | Display `BUSY`, `MEETING`, `ON CALL`, `OPEN TO TALK`, `REST`, or a custom on-device message in landscape. | Hold a question in mind and shake for three seconds to reveal a message, `YES`, `NO`, or `UNCLEAR`. |
 
+**Mood Tracker** · Use the second launcher page to log a daily mood, record how you feel across dimensions such as energy and sleep quality, tag activities, and browse your saved history and insights.
+
+**Habit Garden** · Choose what to grow and how many completed days it needs to bloom. Daily check-ins grow your garden and fill a monthly bouquet. [Habit Garden guide](docs/habit-garden.md)
+
 ## The virtual pet
 
 The pet is the home screen and the emotional center of the firmware. Its state is advanced by real RTC time and stored in two checksummed NVS slots so a damaged save can fall back to the previous valid record.
 
 <p align="center">
-  <img src="docs/images/desktop-pet/growth-lineage.png" alt="Rabbit growth lineage from egg to adult personalities" width="640">
+  <img src="docs/images/desktop-pet/growth-lineage.png" alt="Dachshund growth from the Christmas present to adult personalities" width="640">
 </p>
 
 ### Life and personality
 
-1. **Egg** — three deliberate taps hatch the pet.
+1. **Christmas present** — three deliberate taps open the present and reveal your dachshund.
 2. **Hatchling** — care establishes the first bond.
 3. **Child** — feeding, affection and play begin shaping personality evidence.
-4. **Youth** — the rabbit becomes `FOODIE`, `AFFECTIONATE`, or `ACTIVE`.
+4. **Youth** — your dachshund becomes `FOODIE`, `AFFECTIONATE`, or `ACTIVE`.
 5. **Adult** — each branch receives its own proportions, actions, dialogue and keepsake.
 
 Growth, love, fullness, energy, daily care streaks, mood, recent actions, recent dialogue, personality evidence and scheduled outings persist across restarts. The balancing model and audited upstream inspirations are documented in [the pet growth design](docs/desktop_pet_growth_system.md).
@@ -91,7 +127,7 @@ Growth, love, fullness, energy, daily care streaks, mood, recent actions, recent
 | `FULLNESS` | Hunger state restored by feeding |
 | `ENERGY` | Activity capacity restored at 6% per sleeping minute |
 
-Care is deliberately paced. Each day can award up to 10 growth and 8 love; milestone celebrations happen once at 3, 7, 30, and 100 consecutive care days. The rabbit can leave home on some days, remains away for a scheduled 1–7 hours, and can be called back from the outing page.
+Care is deliberately paced. Each day can award up to 10 growth and 8 love. Milestone celebrations happen once at 3, 7, 30, and 100 consecutive care days. On some days your dachshund goes out for a scheduled 1–7 hours. You can call her back from the outing page.
 
 ## Launcher and physical interaction
 
@@ -122,15 +158,15 @@ Deep sleep can also be requested by holding the two non-AI side keys. Before sle
 
 Every screen below is either rendered from the firmware's real `Canvas` and one-bit assets or retained as clearly labeled design history. These are the same layouts and assets used by the device build.
 
-### Desktop pet: from egg to an individual companion
+### Desktop pet from the first present to adulthood
 
-| Egg and home | Child and youth |
+| Present and home | Child and youth |
 | --- | --- |
-| <img src="docs/images/desktop-pet/egg.png" alt="Pet egg page" width="235"> <img src="docs/images/desktop-pet/home-firmware-render.png" alt="Firmware-rendered pet home" width="235"> | <img src="docs/images/desktop-pet/child.png" alt="Child rabbit" width="235"> <img src="docs/images/desktop-pet/youth.png" alt="Youth rabbit" width="235"> |
+| <img src="docs/images/desktop-pet/egg.png" alt="Christmas present opening screen" width="235"> <img src="docs/images/desktop-pet/home-firmware-render.png" alt="Firmware-rendered pet home" width="235"> | <img src="docs/images/desktop-pet/child.png" alt="Child dachshund" width="235"> <img src="docs/images/desktop-pet/youth.png" alt="Youth dachshund" width="235"> |
 
 | Personality and adulthood | Sleep and outings |
 | --- | --- |
-| <img src="docs/images/desktop-pet/personality-choice.png" alt="Personality choice page" width="235"> <img src="docs/images/desktop-pet/adult.png" alt="Adult rabbit" width="235"> | <img src="docs/images/desktop-pet/sleep.png" alt="Pet sleeping page" width="235"> <img src="docs/images/desktop-pet/outing.png" alt="Pet outing page" width="235"> |
+| <img src="docs/images/desktop-pet/personality-choice.png" alt="Personality choice page" width="235"> <img src="docs/images/desktop-pet/adult.png" alt="Adult dachshund" width="235"> | <img src="docs/images/desktop-pet/sleep.png" alt="Pet sleeping page" width="235"> <img src="docs/images/desktop-pet/outing.png" alt="Pet outing page" width="235"> |
 
 The pet model is independent from the display code. RTC time advances needs and age, interactions update a versioned state object, two checksummed NVS slots protect saves, and the UI chooses a stage- and personality-specific pose. Dialogue selection filters by stage, bond, activity, and recent history so another valid sentence is preferred over an immediate repeat.
 
@@ -156,7 +192,7 @@ The home page keeps only the three practical presets: 15, 25, and 60 minutes. Cu
 | --- | --- |
 | <img src="docs/images/status-board/open-to-talk.png" alt="Open to talk status" width="380"> | <img src="docs/images/status-board/custom.png" alt="Custom status keyboard" width="380"> |
 
-`BUSY`, `MEETING`, `ON CALL`, `OPEN TO TALK`, `REST`, and `CUSTOM` each open a full landscape second-level page. Preset pages use a matching rabbit scene; the custom page provides a responsive letters/numbers keyboard and stores the selected text for the current session.
+`BUSY`, `MEETING`, `ON CALL`, `OPEN TO TALK`, `REST`, and `CUSTOM` each open a full landscape second-level page. Preset pages use a matching dachshund scene; the custom page provides a responsive letters/numbers keyboard and stores the selected text for the current session.
 
 ### Book of Answers: ask, shake, think, reveal
 
@@ -220,8 +256,8 @@ The project pins `espressif32@6.11.0` and builds against ESP-IDF 5.4.1.
 ### Clone and build
 
 ```bash
-git clone https://github.com/limengdu/reTerminal_Sticky_Bunny.git
-cd reTerminal_Sticky_Bunny
+git clone https://github.com/ra-digitaltech/reTerminal_Sticky_Dachshund.git
+cd reTerminal_Sticky_Dachshund
 pio run
 ```
 
@@ -359,7 +395,7 @@ Generated C++ assets are written under `src/ui/assets/`. Re-running the generato
 
 ## Design history
 
-The project grew through physical-device testing and repeated ePaper UI studies. The current code-rendered screens above are the shipped source of truth; the selected concepts below show how the rabbit, launcher, tutorial, and focus language developed.
+The current screenshots above show Sticky Dachshund. The concepts below come from the upstream Sticky Bunny project and document how the original rabbit, launcher, tutorial, and focus designs developed.
 
 <details>
 <summary><strong>Open the design and asset gallery</strong></summary>
@@ -397,9 +433,9 @@ Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.
 
 ## Credits and licenses
 
-Sticky Bunny is released under the [MIT License](LICENSE).
+Sticky Dachshund is based on [reTerminal Sticky Bunny by limengdu](https://github.com/limengdu/reTerminal_Sticky_Bunny) and retains the original [MIT License and copyright notice](LICENSE).
 
-The pet architecture adapts small MIT-licensed ideas from TamaPoke, esp32-artoria-tamagotchi, openclaw-tamagotchi and ESP32-TamaPetchi. The original notices and exact audited commits are recorded in [third_party/virtual_pet/NOTICE.md](third_party/virtual_pet/NOTICE.md). Rabbit artwork in this repository is original to this project.
+The pet architecture adapts small MIT-licensed ideas from TamaPoke, esp32-artoria-tamagotchi, openclaw-tamagotchi and ESP32-TamaPetchi. The original notices and exact audited commits are recorded in [third_party/virtual_pet/NOTICE.md](third_party/virtual_pet/NOTICE.md). The original rabbit artwork comes from Sticky Bunny. Sticky Dachshund adds the dapple dachshund artwork.
 
 The Book of Answers message database is derived from `DBinK/The-Book-of-Answers-Interpreter` under the Apache License 2.0; its complete notice is stored with the source database.
 

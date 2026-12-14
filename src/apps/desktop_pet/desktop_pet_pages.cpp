@@ -1204,7 +1204,7 @@ void desktop_pet_page_render_egg(Canvas &canvas,
     draw_sparkle(canvas, 403, 335, 8);
     draw_sparkle(canvas, 94, 452, 6);
 
-    const char *status = "TAP THE EGG GENTLY";
+    const char *status = "TAP THE PRESENT GENTLY";
     const char *hint = "THREE TAPS TO WELCOME IT";
     if (opened) {
         status = "HELLO, LITTLE ONE!";
@@ -1213,17 +1213,19 @@ void desktop_pet_page_render_egg(Canvas &canvas,
         status = "TWO LITTLE EARS!";
         hint = "ONE MORE GENTLE TAP";
     } else if (state.hatch_taps >= 1U) {
-        status = "A TINY CRACK APPEARED!";
+        status = "THE LID IS OPENING!";
         hint = "IT CAN HEAR YOU NOW";
     }
 
     canvas.draw_rect(40, 575, 400, 122, GrayLevel::Black);
     canvas.draw_rect(43, 578, 394, 116, GrayLevel::Black);
-    draw_centered(canvas, 608, status, 3);
+    constexpr Rect kStatusLine = {54, 608, 372, 21};
+    const int status_scale = text_width(status, 3) <= kStatusLine.width ? 3 : 2;
+    draw_centered_in_rect(canvas, kStatusLine, status, status_scale);
     draw_centered(canvas, 657, hint, 2);
     draw_centered(canvas, 738,
-                  opened ? "HATCHLING  GROWTH 10  LOVE 18"
-                         : "BE GENTLE. A FRIEND IS GROWING.",
+                  opened ? "PUPPY  GROWTH 10  LOVE 18"
+                         : "BE GENTLE. A FRIEND IS IN THERE.",
                   2);
     // Show the guide entry only while the egg page accepts normal input.
     // 仅在蛋页面可以正常交互时显示教程入口。

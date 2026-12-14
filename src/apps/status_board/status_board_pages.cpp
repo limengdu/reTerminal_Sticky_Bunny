@@ -312,21 +312,25 @@ int display_text_scale(const char *text, int maximum_scale)
                              kTextRegionWidth / unscaled_width));
 }
 
+
 void draw_display_title(Canvas &canvas,
                         StatusBoardStatus status,
                         const char *title)
 {
     constexpr Rect kTextRegion = {20, 76, 440, 328};
 
-    // The invitation uses a deliberate line break to fill the left region.
-    // 邀请状态使用固定换行铺满横屏左侧，其余文字自动缩放。
     switch (status) {
     case StatusBoardStatus::OpenToTalk:
         draw_centered_text_in_rect(
-            canvas, kTextRegion, 150, "OPEN TO", 8, GrayLevel::White);
+            canvas, kTextRegion, 150,
+            "OPEN TO", 8, GrayLevel::Black);
+
         draw_centered_text_in_rect(
-            canvas, kTextRegion, 235, "TALK", 9, GrayLevel::White);
+            canvas, kTextRegion, 235,
+            "TALK", 9, GrayLevel::Black);
+
         return;
+
     case StatusBoardStatus::Busy:
     case StatusBoardStatus::Meeting:
     case StatusBoardStatus::OnCall:
@@ -337,8 +341,10 @@ void draw_display_title(Canvas &canvas,
 
     const int scale = display_text_scale(title, 8);
     const int y = 240 - 7 * scale / 2;
+
     draw_centered_text_in_rect(
-        canvas, kTextRegion, y, title, scale, GrayLevel::White);
+        canvas, kTextRegion, y,
+        title, scale, GrayLevel::Black);
 }
 
 void draw_key(Canvas &canvas,
@@ -456,35 +462,45 @@ void status_board_page_render_menu_pet(Canvas &canvas,
                               GrayLevel::Black);
 }
 
-void status_board_page_render_display(Canvas &canvas,
-                                      StatusBoardStatus selected_status,
-                                      const char *custom_text)
+
+void status_board_page_render_display(
+    Canvas &canvas,
+    StatusBoardStatus selected_status,
+    const char *custom_text)
 {
-    begin_landscape_page(canvas, GrayLevel::Black);
+    // Florzinha light theme
+    begin_landscape_page(canvas, GrayLevel::White);
 
-    draw_back_arrow(canvas, GrayLevel::White);
+    draw_back_arrow(canvas, GrayLevel::Black);
 
-    const char *title = selected_status == StatusBoardStatus::Custom &&
-                                custom_text != nullptr &&
-                                custom_text[0] != '\0'
-                            ? custom_text
-                            : status_title(selected_status);
+    const char *title =
+        selected_status == StatusBoardStatus::Custom &&
+        custom_text != nullptr &&
+        custom_text[0] != '\0'
+            ? custom_text
+            : status_title(selected_status);
+
     draw_display_title(canvas, selected_status, title);
+
     status_board_page_render_display_pet(
         canvas, selected_status, false);
 }
 
-void status_board_page_render_display_pet(Canvas &canvas,
-                                          StatusBoardStatus selected_status,
-                                          bool secondary_frame)
+
+void status_board_page_render_display_pet(
+    Canvas &canvas,
+    StatusBoardStatus selected_status,
+    bool secondary_frame)
 {
-    // Only the right-hand scene is replaced between animation frames.
-    // 动画帧切换时只替换右侧场景区域。
-    canvas.fill_rect(kDisplayPetX,
-                     kDisplayPetY,
-                     kDisplayPetWidth,
-                     kDisplayPetHeight,
-                     GrayLevel::Black);
+    // Clear the animation region with white.
+    canvas.fill_rect(
+        kDisplayPetX,
+        kDisplayPetY,
+        kDisplayPetWidth,
+        kDisplayPetHeight,
+        GrayLevel::White);
+
+    // Draw Florzinha in black.
     pixel_asset_draw_centered(
         canvas,
         kDisplayPetCenterX,
@@ -495,7 +511,7 @@ void status_board_page_render_display_pet(Canvas &canvas,
                 ? StatusBunnyAnimationFrame::Secondary
                 : StatusBunnyAnimationFrame::Primary),
         2,
-        GrayLevel::White);
+        GrayLevel::Black);
 }
 
 void status_board_page_render_custom_input(

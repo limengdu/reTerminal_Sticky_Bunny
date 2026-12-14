@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <cstdint>
@@ -9,6 +10,8 @@ enum class AppLauncherAssetId : uint8_t {
     Focus,
     Status,
     Answers,
+    MoodTracker,
+    HabitGarden,
 };
 
 struct AppLauncherStickerAsset {
@@ -17,7 +20,5 @@ struct AppLauncherStickerAsset {
     PixelAsset black;
 };
 
-// Returns the selection ring and both grayscale illustration layers.
-// 返回应用选择贴纸的选中外圈、浅灰层与黑色层。
 const AppLauncherStickerAsset &app_launcher_sticker_asset(
     AppLauncherAssetId id);

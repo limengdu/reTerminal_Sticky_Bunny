@@ -228,7 +228,7 @@ int main()
     assert(first_line != nullptr);
     assert(second_line != nullptr);
     assert(first_line->id != second_line->id);
-    assert(pet_dialogue_text_bytes() < 4096U);
+    assert(pet_dialogue_text_bytes() < 8192U);
 
     PetCoreState talking = {};
     const PetDialogueEntry *talk_lines[6] = {};

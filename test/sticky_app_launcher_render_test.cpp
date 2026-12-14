@@ -73,8 +73,7 @@ void assert_label_text_centered(const std::vector<uint8_t> &buffer,
     assert(difference <= 1);
 }
 
-// Measures the complete visible composition instead of isolated components.
-// 测量整组可见内容，而不是只检查其中某个局部元素。
+// Measures the title and cards, leaving out the bottom navigation controls.
 void assert_content_vertically_centered(
     const std::vector<uint8_t> &buffer,
     CanvasRotation rotation,
@@ -83,7 +82,7 @@ void assert_content_vertically_centered(
 {
     int first_ink_y = -1;
     int last_ink_y = -1;
-    for (int y = 0; y < height; ++y) {
+    for (int y = 0; y < height - 33; ++y) {
         for (int x = 0; x < width; ++x) {
             if (logical_pixel_level(buffer, rotation, x, y) ==
                 static_cast<uint8_t>(GrayLevel::White)) {
@@ -154,6 +153,10 @@ AppLauncherAssetId launcher_asset_id(StickyAppId app)
         return AppLauncherAssetId::Status;
     case StickyAppId::BookOfAnswers:
         return AppLauncherAssetId::Answers;
+    case StickyAppId::MoodTracker:
+        return AppLauncherAssetId::MoodTracker;
+    case StickyAppId::HabitGarden:
+        return AppLauncherAssetId::HabitGarden;
     }
     return AppLauncherAssetId::Pet;
 }
@@ -260,6 +263,11 @@ int main()
         {{{38, 204}, {266, 204}, {38, 464}, {266, 464}}});
     app_page_render_launcher(canvas, StickyAppId::DesktopPet);
     write_preview(buffer, "/tmp/sticky_launcher_portrait.ppm");
+    app_page_render_launcher(canvas, StickyAppId::HabitGarden, 1U);
+    assert(app_page_launcher_app_at(480, canvas.height(), 132, 331, selected_app, 1U));
+    assert(selected_app == StickyAppId::MoodTracker);
+    assert(app_page_launcher_app_at(480, canvas.height(), 348, 331, selected_app, 1U));
+    assert(selected_app == StickyAppId::HabitGarden);
 
     canvas.set_rotation(CanvasRotation::Deg0);
     app_page_render_launcher(canvas, StickyAppId::DesktopPet);
@@ -296,5 +304,10 @@ int main()
         {{{18, 176}, {214, 176}, {410, 176}, {606, 176}}});
     app_page_render_launcher(canvas, StickyAppId::DesktopPet);
     write_preview(buffer, "/tmp/sticky_launcher_landscape.ppm");
+    app_page_render_launcher(canvas, StickyAppId::HabitGarden, 1U);
+    assert(app_page_launcher_app_at(800, canvas.height(), 109, 286, selected_app, 1U));
+    assert(selected_app == StickyAppId::MoodTracker);
+    assert(app_page_launcher_app_at(800, canvas.height(), 303, 286, selected_app, 1U));
+    assert(selected_app == StickyAppId::HabitGarden);
     return 0;
 }
